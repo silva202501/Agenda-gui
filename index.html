@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade de Comando - V3</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --mil-green: #2e3b2d;
+            --mil-olive: #4b5332;
+            --mil-gold: #c29b40;
+            --mil-border: #1b261e;
+            --bg: #e8e8e3;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+        body { background-color: var(--bg); color: var(--mil-green); padding: 10px; }
+
+        header {
+            background: var(--mil-green);
+            color: var(--mil-gold);
+            padding: 15px;
+            text-align: center;
+            border: 3px double var(--mil-gold);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        /* --- Tabela de Operações --- */
+        .table-container {
+            background: white;
+            border: 2px solid var(--mil-border);
+            overflow-x: auto; /* Rolagem horizontal para telas pequenas */
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: var(--mil-olive);
+            color: white;
+            font-size: 0.7rem;
+            padding: 10px;
+            border: 1px solid var(--mil-border);
+            text-transform: uppercase;
+        }
+
+        td {
+            border: 1px solid var(--mil-border);
+            padding: 5px;
+            vertical-align: middle;
+        }
+
+        .row-num {
+            background: #eee;
+            font-weight: bold;
+            text-align: center;
+            width: 40px;
+            font-size: 0.8rem;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            padding: 8px;
+            background: transparent;
+            font-size: 0.85rem;
+            color: var(--mil-green);
+            font-weight: bold;
+        }
+
+        input:focus { background: #fff8e1; outline: none; }
+
+        input[type="time"], input[type="date"] {
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* --- Seção de Notas e Calendário --- */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .box {
+            background: white;
+            border: 2px solid var(--mil-border);
+            padding: 15px;
+        }
+
+        .box-title {
+            background: var(--mil-border);
+            color: white;
+            font-size: 0.7rem;
+            padding: 5px;
+            margin-top: -15px;
+            margin-left: -15px;
+            margin-right: -15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            border: 1px dashed var(--mil-border);
+            padding: 10px;
+            resize: none;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-save { background: var(--mil-green); color: var(--mil-gold); }
+        .btn-clear { background: #8b0000; color: white; }
+        .btn-notif { background: #444; color: white; }
+        .notif-active { background: #2e7d32; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Quartel de Estudos - Plano de Assalto Acadêmico</h2>
+        <p style="font-size: 0.6rem; margin-top: 5px;">CONTROLE DE DISCIPLINAS POR ESCALÃO</p>
+    </header>
+
+    <div class="container">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nº</th>
+                        <th>Disciplina / Matéria</th>
+                        <th>Início</th>
+                        <th>Término</th>
+                        <th>Data</th>
+                        <th><i data-lucide="check-square" size="14"></i></th>
+                    </tr>
+                </thead>
+                <tbody id="grade-corpo">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="box">
+                <div class="box-title"><i data-lucide="edit-3"></i> Observações de Campo</div>
+                <textarea id="obs-campo" placeholder="Anotações estratégicas..."></textarea>
+                <div class="actions">
+                    <button class="btn btn-save" onclick="salvarTudo()"><i data-lucide="save"></i> Arquivar</button>
+                    <button class="btn btn-clear" onclick="limparGrade()"><i data-lucide="trash-2"></i> Reset</button>
+                </div>
+            </div>
+
+            <div class="box">
+                <div class="box-title"><i data-lucide="settings"></i> Status e Notificações</div>
+                <p style="font-size: 0.7rem; margin-bottom: 10px;">Comandante, ative os alertas para não perder o horário da formatura (aula).</p>
+                <button class="btn btn-notif" id="btnNotif" onclick="toggleNotif()">
+                    <i data-lucide="bell-off"></i> Alertas Desativados
+                </button>
+                <div style="margin-top: 15px; padding: 10px; border: 1px solid #ccc; font-size: 0.65rem; background: #f9f9f9;">
+                    <strong>DICA MILITAR:</strong> Clique em qualquer campo para editar. Seus dados são salvos automaticamente no banco local.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Criar as 10 linhas da grade
+        const corpo = document.getElementById('grade-corpo');
+        for (let i = 1; i <= 10; i++) {
+            corpo.innerHTML += `
+                <tr>
+                    <td class="row-num">${i}</td>
+                    <td><input type="text" id="sub-${i}" placeholder="LIVRE"></td>
+                    <td><input type="time" id="start-${i}"></td>
+                    <td><input type="time" id="end-${i}"></td>
+                    <td><input type="date" id="date-${i}"></td>
+                    <td style="text-align:center"><input type="checkbox" id="chk-${i}" style="width:auto"></td>
+                </tr>
+            `;
+        }
+
+        // Carregar dados
+        function carregarDados() {
+            const dados = JSON.parse(localStorage.getItem('gradeMilitarV3')) || {};
+            for (let i = 1; i <= 10; i++) {
+                if (dados[i]) {
+                    document.getElementById(`sub-${i}`).value = dados[i].sub || '';
+                    document.getElementById(`start-${i}`).value = dados[i].start || '';
+                    document.getElementById(`end-${i}`).value = dados[i].end || '';
+                    document.getElementById(`date-${i}`).value = dados[i].date || '';
+                    document.getElementById(`chk-${i}`).checked = dados[i].chk || false;
+                }
+            }
+            document.getElementById('obs-campo').value = localStorage.getItem('obsMilitarV3') || '';
+        }
+
+        // Salvar tudo
+        function salvarTudo() {
+            const grade = {};
+            for (let i = 1; i <= 10; i++) {
+                grade[i] = {
+                    sub: document.getElementById(`sub-${i}`).value,
+                    start: document.getElementById(`start-${i}`).value,
+                    end: document.getElementById(`end-${i}`).value,
+                    date: document.getElementById(`date-${i}`).value,
+                    chk: document.getElementById(`chk-${i}`).checked
+                };
+            }
+            localStorage.setItem('gradeMilitarV3', JSON.stringify(grade));
+            localStorage.setItem('obsMilitarV3', document.getElementById('obs-campo').value);
+            alert("ORDEM RECEBIDA: Dados arquivados!");
+        }
+
+        function limparGrade() {
+            if (confirm("DESEJA LIMPAR TODA A GRADE DE OPERAÇÕES?")) {
+                localStorage.removeItem('gradeMilitarV3');
+                location.reload();
+            }
+        }
+
+        let notif = false;
+        function toggleNotif() {
+            notif = !notif;
+            const btn = document.getElementById('btnNotif');
+            if (notif) {
+                btn.innerHTML = '<i data-lucide="bell"></i> Alertas Ativados';
+                btn.classList.add('notif-active');
+            } else {
+                btn.innerHTML = '<i data-lucide="bell-off"></i> Alertas Desativados';
+                btn.classList.remove('notif-active');
+            }
+            lucide.createIcons();
+        }
+
+        window.onload = carregarDados;
+    </script>
+</body>
+</html>
